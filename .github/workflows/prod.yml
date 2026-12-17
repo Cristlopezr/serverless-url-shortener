@@ -1,40 +1,67 @@
 name: Deploy PROD
+
 on:
   push:
     branches:
       - main
+
 permissions:
   id-token: write
   contents: read
+
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and test
+        run: |
+          pnpm build
+          pnpm test
+
   deploy:
+    needs: validate
     runs-on: ubuntu-latest
     environment: prod
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
+
       - name: Install dependencies
-        run: npm ci --quiet
-      - name: Compile TypeScript
-        run: npm run compile
-      - name: Prune dev dependencies
-        run: npm prune --omit=dev
-      - name: Package artifact
-        run: |
-          cp package.json dist/
-          cp -r node_modules dist/
-          cd dist && zip -rq ../deploy.zip .
+        run: pnpm install --frozen-lockfile
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.ROLE_ARN }}
           aws-region: us-east-1
-      - name: Deploy to PROD Lambdas
-        run: |
-          aws lambda update-function-code --function-name url-shortener-post --zip-file fileb://deploy.zip --query 'FunctionName' --output text
-          aws lambda update-function-code --function-name url-shortener-get --zip-file fileb://deploy.zip --query 'FunctionName' --output text
+
+      - name: Deploy PROD stack
+        run: pnpm exec cdk deploy UrlShortenerStack-prod --require-approval never
