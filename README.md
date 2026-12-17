@@ -1,5 +1,10 @@
 # Serverless URL Shortener (AWS CDK) 🔗
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![AWS CDK](https://img.shields.io/badge/AWS%20CDK-v2-FF9900?style=flat&logo=amazonaws&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-24-339933?style=flat&logo=nodedotjs&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-10-F69220?style=flat&logo=pnpm&logoColor=white)
+
 A high-performance, event-driven serverless microservice built with **TypeScript**, **AWS CDK**, **AWS Lambda (Node.js 24)**, **Amazon DynamoDB**, and **Amazon API Gateway (HTTP API)**. It transforms long URLs into short, compact links using **Base62 encoding** and handles instant `302` HTTP redirects.
 
 ---
